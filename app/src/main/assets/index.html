@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>قوارير الألوان</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&display=swap">
+<style>
+/* layout: header, centered tube shelf, thumb-reach toolbar */
+:root{--bg:#0d2b30;--panel:#16424a;--ink:#eefaf6;--mute:#9cc4bd;--glass:#cfeee8;--go:#ffc94d;color-scheme:dark}
+html,body{height:100%}
+body{background:radial-gradient(120% 70% at 50% 40%,#1a4d54,var(--bg) 70%);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#scene svg{position:absolute;bottom:0;left:0;width:100%;height:32%}
+#scene i{position:absolute;border-radius:50%;animation:drift linear infinite alternate}
+@keyframes drift{to{transform:translate(14px,-40px);opacity:.25}}
+@media (prefers-reduced-motion:reduce){#scene i{animation:none}}
+#app{direction:rtl;height:100%;min-height:520px;display:flex;flex-direction:column;max-width:520px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;box-sizing:border-box;gap:8px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:20px;font-weight:800}
+#info{color:var(--mute);font-size:14px}
+#level{color:var(--go);font-weight:800;font-size:18px}
+#board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;direction:ltr;min-height:0}
+.row{display:flex;justify-content:center;gap:var(--gap)}
+.tube{all:unset;box-sizing:border-box;cursor:pointer;width:var(--w);height:var(--h);border:2px solid var(--glass);border-top:0;border-radius:0 0 999px 999px;position:relative;transition:transform .22s,box-shadow .2s;background:#ffffff0a}
+.tube::before{content:"";position:absolute;top:-3px;left:-5px;right:-5px;height:5px;border:2px solid var(--glass);border-radius:6px}
+.tube:focus-visible{outline:2px dashed var(--go);outline-offset:6px}
+.tube.sel{transform:translateY(-16px)}
+.tube.hint{box-shadow:0 0 0 3px var(--go),0 0 18px var(--go)}
+.tube.done{box-shadow:0 0 16px #ffffff80}
+.liq{position:absolute;inset:0;top:calc(var(--w)*.3);border-radius:0 0 999px 999px;overflow:hidden;display:flex;flex-direction:column-reverse}
+.seg{height:25%;flex:none;transition:height .28s linear;box-shadow:inset 6px 0 0 #ffffff30,inset -6px 0 0 #00000020}
+#stream{position:fixed;width:6px;border-radius:3px;pointer-events:none;z-index:5}
+footer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button.b{font:800 14px Cairo,Tahoma,sans-serif;color:var(--ink);background:var(--panel);border:1px solid #ffffff22;border-radius:12px;padding:10px 4px;cursor:pointer}
+button.b:disabled{opacity:.4}
+#msg{text-align:center;color:var(--mute);min-height:24px;font-size:14px}
+#win{position:fixed;inset:0;background:#06181cd9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;direction:rtl;z-index:9;text-align:center}
+#win h2{margin:0;font-size:32px;color:var(--go)}
+#next{background:var(--go);color:#23180a;font-size:18px;padding:12px 40px}
+#snd{padding:4px 12px}
+#bank{display:flex;justify-content:space-between;gap:8px}
+#bank button{padding:6px 14px}
+#coins{color:var(--go)}
+button.b.ready{background:var(--go);color:#23180a}
+button.b small{display:block;font-size:12px;opacity:.85}
+#daily{position:fixed;inset:0;background:#06181cd9;display:flex;align-items:center;justify-content:center;direction:rtl;z-index:9;padding:16px}
+.card{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:360px;text-align:center}
+.card h2{margin:0 0 10px;color:var(--go)}
+#box{all:unset;cursor:pointer;display:block;margin:34px auto 10px;width:130px;height:130px}
+#box:disabled{cursor:default}
+#box:focus-visible{outline:2px dashed var(--go)}
+#box svg{width:100%;height:100%;overflow:visible}
+#lid{transition:transform .45s cubic-bezier(.3,1.6,.5,1);transform-origin:20px 50px}
+#box.open #lid{transform:translateY(-34px) rotate(-18deg)}
+#box.closed svg{animation:shake 1.6s ease-in-out infinite}
+@keyframes shake{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-7deg)}82%{transform:rotate(7deg)}88%{transform:rotate(-4deg)}94%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#box.closed svg{animation:none}}
+#got{min-height:28px;font-weight:800;margin-bottom:8px}
+#days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.day{border:1px solid #ffffff33;border-radius:10px;padding:6px 0;font-size:13px}
+.day.now{border:2px solid var(--go);background:#ffc94d22}
+.day.got{opacity:.45}
+.card .b{margin:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div id="app">
+<header><div><h1>قوارير الألوان</h1><div id="info"></div></div><div id="level"></div><button class="b" id="snd"></button></header>
+<div id="bank"><button class="b" id="coins"></button><button class="b" id="gift">🎁 صندوق الهدية</button></div>
+<div id="board"></div>
+<div id="msg" aria-live="polite"></div>
+<footer>
+<button class="b" id="undo">↩ تراجع</button>
+<button class="b" id="redo">⟲ إعادة</button>
+<button class="b" id="hint">💡 تلميح</button>
+<button class="b" id="add">＋ قارورة</button>
+</footer>
+</div>
+<div id="daily" hidden><div class="card"><h2>الهدية اليومية</h2><button id="box" aria-label="افتح صندوق الهدية"><svg viewBox="0 0 130 130"><rect x="22" y="60" width="86" height="62" rx="8" fill="#e5484d"/><rect x="55" y="60" width="20" height="62" fill="#ffc94d"/><g id="lid"><rect x="15" y="44" width="100" height="22" rx="7" fill="#ff6369"/><rect x="55" y="44" width="20" height="22" fill="#ffc94d"/><path d="M65 44C40 40 30 16 46 15s19 19 19 29C65 34 68 14 84 15s6 25-19 29Z" fill="#ffc94d"/></g></svg></button><div id="got" aria-live="polite"></div><div id="days"></div><button class="b" id="claim"></button><button class="b" id="close">إغلاق</button></div></div>
+<div id="win" hidden><h2>أحسنت! 🎉</h2><div id="wintext"></div><button class="b" id="next">المرحلة التالية</button></div>
+<script>
+const COLORS=['#ff4d5e','#2e9bff','#ffd21f','#35c759','#ff8a1f','#a45cff','#ff7ac6','#19d3c5','#a9673a','#c3cbd6','#3b47c9','#b5e61d'];
+const CAP=4,$=id=>document.getElementById(id);
+let plan=new Map(),level=1,tubes,start,hist=[],sel=null,busy=false,extra=false,sound=true,ac;
+/* wallet: coins, owned helpers, daily streak */
+const PRICE={undo:20,hint:50,add:100};
+const GIFTS=[{coins:20,undo:2},{coins:20,hint:1},{coins:30,undo:2},{coins:30,add:1},{coins:40,hint:2},{coins:50,undo:3},{coins:100,undo:3,hint:2,add:1}];
+const ICON={coins:'🪙',undo:'↩',hint:'💡',add:'🧪'};
+const giftText=g=>Object.entries(g).map(([k,v])=>ICON[k]+v).join('  ');
+let wallet={coins:0,undo:0,hint:0,add:0,day:'',streak:0};
+try{level=Math.max(1,parseInt(localStorage.getItem('qw-level'))||1);Object.assign(wallet,JSON.parse(localStorage.getItem('qw-wallet2'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('qw-wallet2',JSON.stringify(wallet))}catch(e){}};
+const dayKey=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const canClaim=()=>wallet.day!==dayKey();
+const nextStreak=()=>wallet.day===dayKey(-1)?wallet.streak%7+1:1;
+/* use an owned helper, otherwise buy one with coins */
+function pay(k){
+  if(wallet[k]>0)wallet[k]--;
+  else if(wallet.coins>=PRICE[k])wallet.coins-=PRICE[k];
+  else{$('msg').textContent='ما عندكش مساعدة. افتح صندوق الهدية كل يوم أو اجمع عملات';return false}
+  save();return true;
+}
+function showDaily(){
+  const open=canClaim(),cur=open?nextStreak():wallet.streak;
+  $('days').innerHTML=GIFTS.map((g,i)=>`<div class="day${i+1===cur&&open?' now':''}${i+1<cur||(i+1===cur&&!open)?' got':''}">يوم ${i+1}<br>${i===6?'🎁':ICON[Object.keys(g)[1]]+Object.values(g)[1]}</div>`).join('');
+  $('box').className=open?'closed':'open';$('box').disabled=!open;
+  $('got').textContent=open?'':'أخذت: '+giftText(GIFTS[cur-1]);
+  $('claim').textContent=open?'افتح الصندوق':'ارجع غدوة';
+  $('claim').disabled=!open;$('claim').classList.toggle('ready',open);
+  $('daily').hidden=false;
+}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const colorsFor=l=>Math.min(12,3+Math.floor((l+1)/3));
+const peek=t=>t[t.length-1];
+function run(t){let n=0;while(n<t.length&&t[t.length-1-n]===peek(t))n++;return n}
+function can(s,a,b){return a!==b&&s[a].length&&s[b].length<CAP&&(!s[b].length||peek(s[b])===peek(s[a]))}
+function move(s,a,b){const n=Math.min(run(s[a]),CAP-s[b].length);for(let i=0;i<n;i++)s[b].push(s[a].pop());return n}
+const full=t=>t.length===CAP&&run(t)===CAP;
+const solved=s=>s.every(t=>!t.length||full(t));
+
+/* depth-first search: returns a list of moves, [] if solved, null if not found */
+function solve(state,limit=40000){
+  const seen=new Set(),path=[];let nodes=0;
+  function dfs(s){
+    if(solved(s))return true;
+    if(++nodes>limit)return false;
+    const key=s.map(t=>t.join(',')).sort().join('|');
+    if(seen.has(key))return false;seen.add(key);
+    const moves=[];
+    for(let a=0;a<s.length;a++){
+      const A=s[a];if(!A.length||full(A))continue;
+      let usedEmpty=false;
+      for(let b=0;b<s.length;b++){
+        if(!can(s,a,b))continue;
+        const B=s[b];
+        if(!B.length){if(usedEmpty||run(A)===A.length)continue;usedEmpty=true}
+        const fits=CAP-B.length>=run(A);
+        moves.push([a,b,(B.length?10:0)+(fits?5:0)+(fits&&run(A)===A.length?3:0)]);
+      }
+    }
+    moves.sort((x,y)=>y[2]-x[2]);
+    for(const[a,b]of moves){
+      const c=s.map(t=>t.slice());move(c,a,b);path.push([a,b]);
+      if(dfs(c))return true;path.pop();
+    }
+    return false;
+  }
+  return dfs(state.map(t=>t.slice()))?path:null;
+}
+
+function generate(l){
+  const n=colorsFor(l);
+  for(let k=0;;k++){
+    const r=rng(l*7919+k*104729);
+    const bag=[];for(let c=0;c<n;c++)for(let i=0;i<CAP;i++)bag.push((c+l)%12);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+    const s=[];for(let i=0;i<n;i++)s.push(bag.slice(i*CAP,(i+1)*CAP));
+    if(s.some(full))continue;
+    s.push([],[]);
+    if(solve(s))return s;
+  }
+}
+
+function render(){
+  const b=$('board'),n=tubes.length,cols=n<=5?n:n<=10?Math.ceil(n/2):5,rows=Math.ceil(n/cols);
+  const W=Math.min(innerWidth,520)-44,H=Math.max(b.clientHeight,300);
+  const gap=cols>4?14:22;
+  const h=Math.min(190,(H-34*rows)/rows),w=Math.min(52,(W-gap*(cols-1))/cols,h*.34);
+  b.style.setProperty('--w',w+'px');b.style.setProperty('--h',h+'px');b.style.setProperty('--gap',gap+'px');
+  b.innerHTML='';
+  for(let r=0;r<rows;r++){
+    const row=document.createElement('div');row.className='row';
+    for(let i=r*cols;i<Math.min(n,(r+1)*cols);i++){
+      const t=document.createElement('button');t.className='tube'+(i===sel?' sel':'')+(full(tubes[i])?' done':'');
+      t.dataset.i=i;t.setAttribute('aria-label','قارورة '+(i+1));
+      t.innerHTML='<div class="liq">'+tubes[i].map(c=>`<div class="seg" style="background:${COLORS[c]}"></div>`).join('')+'</div>';
+      t.onclick=()=>tap(i);row.appendChild(t);
+    }
+    b.appendChild(row);
+  }
+  $('level').textContent='المرحلة '+level;
+  $('info').textContent=colorsFor(level)+' ألوان';
+  $('undo').disabled=!hist.length;$('add').disabled=extra;
+  const label=(k,n)=>`${n}<small>${wallet[k]?'عندك '+wallet[k]:'🪙 '+PRICE[k]}</small>`;
+  $('undo').innerHTML=label('undo','↩ تراجع');$('hint').innerHTML=label('hint','💡 تلميح');$('add').innerHTML=label('add','＋ قارورة');
+  $('coins').textContent='🪙 '+wallet.coins;
+  $('gift').classList.toggle('ready',canClaim());
+  $('snd').textContent=sound?'🔊':'🔇';
+}
+const el=i=>document.querySelector(`.tube[data-i="${i}"]`);
+
+function beep(f,d,delay=0){
+  if(!sound)return;
+  try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;
+  o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.7,t+d);
+  g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function tap(i){
+  if(busy)return;
+  document.querySelectorAll('.hint').forEach(e=>e.classList.remove('hint'));
+  $('msg').textContent='';
+  if(sel===null){if(tubes[i].length&&!full(tubes[i])){sel=i;el(i).classList.add('sel');beep(420,.08)}return}
+  if(sel===i){el(i).classList.remove('sel');sel=null;return}
+  if(!can(tubes,sel,i)){
+    el(sel).classList.remove('sel');sel=null;
+    if(tubes[i].length&&!full(tubes[i])){sel=i;el(i).classList.add('sel')}
+    else $('msg').textContent='ما تقدرش تصب هنا';
+    return;
+  }
+  busy=true;
+  const a=sel,A=el(a),B=el(i),color=COLORS[peek(tubes[a])];sel=null;
+  hist.push(tubes.map(t=>t.slice()));
+  const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect();
+  const dir=rb.left>=ra.left?1:-1,H=ra.height,w=ra.width;
+  /* tilt so the mouth sits just above the target */
+  const ang=dir*70*Math.PI/180;
+  const mx=rb.left+w/2-dir*4,my=rb.top-22;
+  const dx=mx-(ra.left+w/2+Math.sin(ang)*H/2),dy=my-(ra.top+16+H/2-Math.cos(ang)*H/2);
+  A.style.zIndex=4;A.style.transform=`translate(${dx}px,${dy+16}px) rotate(${dir*70}deg)`;
+  await wait(240);
+  const n=move(tubes,a,i);
+  const s=document.createElement('div');s.id='stream';
+  Object.assign(s.style,{left:(mx-3)+'px',top:my+'px',height:(rb.height+22-(tubes[i].length-n)*(rb.height-w*.3)/4)+'px',background:color});
+  document.body.appendChild(s);
+  const liqB=B.querySelector('.liq'),segA=[...A.querySelectorAll('.seg')].slice(-n);
+  for(let k=0;k<n;k++){
+    const d=document.createElement('div');d.className='seg';d.style.background=color;d.style.height='0';liqB.appendChild(d);
+    d.offsetHeight;d.style.height='25%';segA[k].style.height='0';
+    beep(260+k*60,.2,k*.05);
+  }
+  await wait(320);s.remove();A.style.transform='';
+  await wait(220);busy=false;render();
+  if(full(tubes[i])){beep(660,.12);beep(880,.18,.1)}
+  if(solved(tubes))win();
+  else if(!tubes.some((_,x)=>tubes.some((_,y)=>can(tubes,x,y)&&!(tubes[y].length===0&&run(tubes[x])===tubes[x].length))))
+    $('msg').textContent='ما فيش حركات. اضغط تراجع أو أضف قارورة';
+}
+
+function win(){
+  [523,659,784,1047].forEach((f,k)=>beep(f,.2,k*.12));
+  $('wintext').textContent=`كملت المرحلة ${level} في ${hist.length} حركة`;
+  try{localStorage.setItem('qw-level',level+1)}catch(e){}
+  const prize=5+colorsFor(level);wallet.coins+=prize;save();
+  $('wintext').textContent+=` · ربحت 🪙${prize}`;$('coins').textContent='🪙 '+wallet.coins;
+  $('win').hidden=false;
+}
+/* one scene per level: sky top, sky bottom, particle color, particle size, far hill, near hill, hill shape */
+const HILLS='M0 60 Q50 20 100 55 T200 50 T300 58 T400 40V120H0Z',PEAKS='M0 75 L60 20 L110 70 L170 30 L240 80 L310 15 L400 70V120H0Z',DUNES='M0 70 C80 30 150 100 240 65 S350 40 400 60V120H0Z',WAVES='M0 55 q25 -18 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0V120H0Z';
+const SCENES=[
+ ['#0b1438','#263a78','#ffffff',3,'#1b2a5e','#0c1433',PEAKS], // starry night
+ ['#3a1c4f','#a8485a','#ffd9a0',5,'#6b2f4c','#32172f',DUNES], // desert sunset
+ ['#04324a','#0a7a86','#c8fbff',12,'#075466','#032b38',WAVES], // under the sea
+ ['#0c2b23','#2f6b4f','#e8ff8a',5,'#1c4a36','#0a2018',HILLS], // forest fireflies
+ ['#071a2b','#14605a','#7dffc8',4,'#123b4d','#081a26',PEAKS], // aurora
+ ['#3b1f3f','#8a3f72','#ffc4e1',9,'#5c2a55','#2c1430',HILLS], // blossom
+ ['#1d2b45','#53708f','#ffffff',7,'#8ea6bf','#3b5270',PEAKS], // snow
+ ['#2a0e0e','#8c3217','#ffb347',6,'#4d1a12','#1d0907',DUNES]  // embers
+];
+function paint(){
+  const[a,b,dot,size,far,near,shape]=SCENES[(level-1)%SCENES.length],r=rng(level*31);
+  document.body.style.background=`linear-gradient(${a},${b})`;
+  let h=`<svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d="${shape}" fill="${far}" transform="translate(0 -12)"/><path d="${shape}" fill="${near}" transform="translate(400 25) scale(-1 1)"/></svg>`;
+  for(let i=0;i<28;i++){const d=size*(.5+r());h+=`<i style="left:${r()*100}%;top:${r()*80}%;width:${d}px;height:${d}px;background:${dot};opacity:${.3+r()*.4};animation-duration:${4+r()*7}s;animation-delay:-${r()*7}s"></i>`}
+  $('scene').innerHTML=h;
+}
+function load(keep){
+  paint();
+  const bought=keep&&extra;
+  start=generate(level);tubes=start.map(t=>t.slice());hist=[];sel=null;extra=bought;if(bought)tubes.push([]);$('msg').textContent=level===1?'اضغط على قارورة، وبعدها على القارورة اللي تبي تصب فيها':'';render();
+}
+$('next').onclick=()=>{level++;$('win').hidden=true;load()};
+$('undo').onclick=()=>{if(busy||!hist.length||!pay('undo'))return;const p=hist.pop();while(p.length<tubes.length)p.push([]);tubes=p;sel=null;$('msg').textContent='';render()};
+$('redo').onclick=()=>{if(busy)return;load(true)};
+$('add').onclick=()=>{if(busy||extra||!pay('add'))return;extra=true;tubes.push([]);sel=null;$('msg').textContent='';render()};
+$('hint').onclick=()=>{
+  if(busy)return;sel=null;$('msg').textContent='';render();
+  /* remember the whole solution so repeated hints never go in circles */
+  let p=plan.has(JSON.stringify(tubes))?[plan.get(JSON.stringify(tubes))]:solve(tubes,120000);
+  if(p&&!plan.has(JSON.stringify(tubes))){const c=tubes.map(t=>t.slice());for(const[a,b]of p){plan.set(JSON.stringify(c),[a,b]);move(c,a,b)}}
+  if(!p||!p.length){$('msg').textContent='ما لقيتش حل من هنا. جرب تراجع أو أضف قارورة';return}
+  if(!pay('hint'))return;
+  render();
+  const[x,y]=p[0];sel=x;el(x).classList.add('sel','hint');el(y).classList.add('hint');
+  $('msg').textContent='اضغط على القارورة المضيئة الثانية';
+};
+$('gift').onclick=showDaily;
+$('coins').onclick=showDaily;
+$('close').onclick=()=>{$('daily').hidden=true};
+$('claim').onclick=$('box').onclick=()=>{
+  if(!canClaim())return;
+  wallet.streak=nextStreak();wallet.day=dayKey();
+  for(const[k,v]of Object.entries(GIFTS[wallet.streak-1]))wallet[k]+=v;
+  save();[523,784,1047].forEach((f,i)=>beep(f,.2,i*.12));render();showDaily();
+};
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇'};
+addEventListener('resize',()=>{if(!busy)render()});
+load();
+if(canClaim())showDaily();
+</script>
+</body>
+</html>
